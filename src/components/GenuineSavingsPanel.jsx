@@ -16,7 +16,7 @@ import { computeGenuineSavings } from '../models/genuineSavingsEngine';
 export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
   const [params, setParams] = useState(DEFAULT_GS_PARAMS);
   const [activeScenario, setActiveScenario] = useState('afd_2007');
-  const [stepLimit, setStepLimit] = useState(7); // Curseur d'agrégation progressive [u1 .. ux = un]
+  const [stepLimit, setStepLimit] = useState(7);
 
   const result = useMemo(() => computeGenuineSavings(params), [params]);
 
@@ -38,43 +38,40 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
 
   const resetAll = () => applyScenario(GS_SCENARIOS[0]);
 
-  // Échelle verticale du graphique en cascade (-35 % à +45 %)
   const MIN_Y = -35;
   const MAX_Y = 45;
   const RANGE = MAX_Y - MIN_Y;
   const yToPct = (val) => ((MAX_Y - Math.max(MIN_Y, Math.min(MAX_Y, val))) / RANGE) * 100;
-  const zeroLineTop = yToPct(0);
 
-  // Diagnostic dynamique du miroir Durabilité Faible vs Forte
   const paradoxMessage = useMemo(() => {
     if (result.finalPct >= 0 && sharedEsgapScore < 60) {
       return {
         tone: 'amber',
         title: 'Paradoxe de la substituabilité (Faible ≠ Forte)',
-        text: `L’Épargne Véritable affiche un solde positif (+${result.finalPct} % RNDB), suggérant une trajectoire soutenable, alors que l’ESGAP reste bloqué à ${sharedEsgapScore} % (effondrement de la fonction Pollution). Le capital humain et physique masque la perte de capital naturel critique.`
+        text: `L’Épargne Ajustée affiche un solde positif (+${result.finalPct} % RNDB), suggérant une trajectoire soutenable, alors que l’ESGAP reste à ${sharedEsgapScore} % (effondrement de la fonction Pollution). Le capital humain et physique masque la perte de capital naturel critique.`
       };
     }
     if (result.finalPct < 0 && sharedEsgapScore < 60) {
       return {
         tone: 'red',
         title: 'Convergence des deux alertes (Insoutenabilité confirmée)',
-        text: `En intégrant la valeur tutélaire du carbone, les CENP ou le retrait des transferts, même l’indicateur de durabilité faible bascule dans le rouge (${result.finalPct} % RNDB), rejoignant le diagnostic sévère de l’ESGAP (${sharedEsgapScore} %).`
+        text: `En intégrant la valeur tutélaire du carbone, les CENP ou le retrait des transferts, même l’indicateur de durabilité faible bascule dans le rouge (${result.finalPct} % RNDB), rejoignant le diagnostic de l’ESGAP (${sharedEsgapScore} %).`
       };
     }
     return {
       tone: 'emerald',
       title: 'Trajectoire de soutenabilité réconciliée',
-      text: `L’Épargne Véritable (${result.finalPct >= 0 ? '+' : ''}${result.finalPct} % RNDB) et l’ESGAP simulé (${sharedEsgapScore} %) convergent vers une dynamique soutenable.`
+      text: `L’Épargne Ajustée (${result.finalPct >= 0 ? '+' : ''}${result.finalPct} % RNDB) et l’ESGAP simulé (${sharedEsgapScore} %) convergent vers une dynamique soutenable.`
     };
   }, [result.finalPct, sharedEsgapScore]);
 
   return (
     <div className="space-y-5">
-      {/* 1. Barre des 5 scénarios + bouton Réinitialiser */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* 1. Barre des 5 scénarios + Réinitialiser */}
+      <div className="bg-white rounded-2xl border border-stone-200/90 shadow-2xs px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-bold text-slate-600 flex items-center gap-1 mr-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" /> Scénarios :
+          <span className="text-xs font-bold text-stone-600 flex items-center gap-1 mr-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#63003C]" /> Scénarios :
           </span>
           {GS_SCENARIOS.map((sc) => (
             <button
@@ -83,15 +80,15 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
               title={sc.description}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition border ${
                 activeScenario === sc.id
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[#63003C] text-white border-[#63003C] shadow-xs'
+                  : 'bg-[#faf9f6] text-stone-700 border-stone-200 hover:bg-stone-100'
               }`}
             >
               {sc.label}
             </button>
           ))}
           {activeScenario === 'custom' && (
-            <span className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded-lg flex items-center gap-1">
+            <span className="text-xs font-semibold text-[#63003C] bg-[#63003C]/10 border border-[#63003C]/25 px-2.5 py-1 rounded-lg flex items-center gap-1">
               <Sliders className="w-3 h-3" /> Personnalisé
             </span>
           )}
@@ -99,44 +96,44 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
 
         <button
           onClick={resetAll}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 flex items-center gap-1.5 cursor-pointer transition"
+          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#faf9f6] hover:bg-stone-100 text-stone-800 border border-stone-300 flex items-center gap-1.5 cursor-pointer transition"
         >
           <RotateCcw className="w-3.5 h-3.5" /> Réinitialiser (AFD 2007)
         </button>
       </div>
 
-      {/* 2. Miroir Comparatif : Durabilité Faible (Épargne Véritable) vs Durabilité Forte (ESGAP) */}
+      {/* 2. Bandeau Miroir : Durabilité Faible vs Durabilité Forte */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex items-center justify-between gap-3">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-4 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Durabilité faible · Épargne Véritable
+            <span className="text-[10px] font-bold uppercase tracking-widest text-stone-500">
+              Durabilité faible · Épargne Ajustée
             </span>
-            <div className={`text-3xl font-black mt-1 ${isPositive ? 'text-emerald-600' : 'text-red-600'}`}>
-              {displayedPct >= 0 ? '+' : ''}{displayedPct} % <span className="text-xs font-semibold text-slate-500">RNDB</span>
+            <div className={`font-serif text-3xl font-bold mt-1 ${isPositive ? 'text-emerald-800' : 'text-rose-700'}`}>
+              {displayedPct >= 0 ? '+' : ''}{displayedPct} % <span className="font-sans text-xs font-semibold text-stone-500">RNDB</span>
             </div>
-            <div className="text-xs text-slate-500 mt-0.5">
+            <div className="text-xs text-stone-500 mt-0.5">
               Soit <strong>{displayedMds >= 0 ? '+' : ''}{displayedMds} Mds FCFP/an</strong> (base {NC_REF_RNDB_MDS} Mds)
             </div>
           </div>
-          <div className={`p-3 rounded-2xl ${isPositive ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>
+          <div className={`p-3 rounded-2xl ${isPositive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
             {isPositive ? <CheckCircle2 className="w-7 h-7" /> : <AlertTriangle className="w-7 h-7" />}
           </div>
         </div>
 
-        <div className="lg:col-span-3 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-sm p-4 flex items-center justify-between gap-3">
+        <div className="lg:col-span-3 bg-white rounded-2xl border-2 border-[#63003C]/80 shadow-2xs p-4 flex items-center justify-between gap-3">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#63003C]">
               Durabilité forte · ESGAP
             </span>
-            <div className="text-3xl font-black mt-1 text-white">
-              {sharedEsgapScore} % <span className="text-xs font-semibold text-slate-400">SES</span>
+            <div className="font-serif text-3xl font-bold mt-1 text-stone-900">
+              {sharedEsgapScore} % <span className="font-sans text-xs font-semibold text-stone-500">SES</span>
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
+            <div className="text-[11px] text-stone-500 mt-0.5">
               Non substituable (Module 2)
             </div>
           </div>
-          <div className="p-2.5 rounded-xl bg-slate-800 text-amber-400">
+          <div className="p-2.5 rounded-xl bg-[#63003C]/10 text-[#63003C]">
             <Scale className="w-6 h-6" />
           </div>
         </div>
@@ -144,44 +141,43 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
         <div
           className={`lg:col-span-5 rounded-2xl border p-4 flex items-start gap-3 ${
             paradoxMessage.tone === 'red'
-              ? 'bg-red-50/90 border-red-200 text-red-950'
+              ? 'bg-rose-50/70 border-rose-200 text-rose-950'
               : paradoxMessage.tone === 'amber'
-                ? 'bg-amber-50/90 border-amber-200 text-amber-950'
-                : 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+                ? 'bg-[#f8f3eb] border-amber-900/20 text-stone-900'
+                : 'bg-[#eef6f1] border-emerald-900/20 text-emerald-950'
           }`}
         >
-          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
+          <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5 text-[#63003C]" />
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wide">{paradoxMessage.title}</div>
-            <p className="text-xs mt-1 leading-relaxed opacity-90">{paradoxMessage.text}</p>
+            <div className="font-serif text-xs font-bold">{paradoxMessage.title}</div>
+            <p className="text-xs mt-1 leading-relaxed text-stone-700">{paradoxMessage.text}</p>
           </div>
         </div>
       </div>
 
-      {/* 3. Corps principal : Graphique en cascade + Agrégation progressive (gauche) & Calibration (droite) */}
+      {/* 3. Corps principal : Cascade (gauche) & Calibration (droite) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Graphique en cascade (Waterfall) */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        {/* Waterfall */}
+        <div className="lg:col-span-7 bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-sky-600" />
+              <h3 className="font-serif text-base font-bold text-stone-900 flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-[#63003C]" />
                 Décomposition en cascade (en % du RNDB)
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Utilisez le curseur d’agrégation ci-dessous pour présenter la formule étape par étape à l’oral.
+              <p className="text-[11px] text-stone-500 mt-0.5">
+                Curseur d’agrégation progressive pour dérouler la formule étape par étape à l’oral.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200">
+            <span className="text-xs font-mono font-bold bg-[#faf9f6] text-[#63003C] px-2.5 py-1 rounded-lg border border-stone-200">
               [u₁ … {activeStep.code}] = {displayedPct >= 0 ? '+' : ''}{displayedPct} %
             </span>
           </div>
 
-          {/* Curseur d'agrégation progressive [u1 : u2 : ... : ux = un] */}
-          <div className="bg-slate-50 rounded-xl border border-slate-200 p-3">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1.5">
-              <span>Étape d’agrégation affichée ({stepLimit} / {result.steps.length})</span>
-              <span className="text-slate-900">{activeStep.label}</span>
+          <div className="bg-[#faf9f6] rounded-xl border border-stone-200/80 p-3">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-stone-600 mb-1.5">
+              <span>Étape d’agrégation ({stepLimit} / {result.steps.length})</span>
+              <span className="text-stone-900">{activeStep.label}</span>
             </div>
             <input
               type="range"
@@ -190,15 +186,15 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
               step={1}
               value={stepLimit}
               onChange={(e) => setStepLimit(Number(e.target.value))}
-              className="w-full h-1.5 accent-slate-900 cursor-pointer"
+              className="w-full h-1.5 accent-[#63003C] cursor-pointer"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1 font-mono">
+            <div className="flex justify-between text-[10px] text-stone-400 mt-1 font-mono">
               {result.steps.map((st, idx) => (
                 <button
                   key={st.id}
                   type="button"
                   onClick={() => setStepLimit(idx + 1)}
-                  className={`cursor-pointer hover:text-slate-900 ${stepLimit === idx + 1 ? 'font-bold text-slate-900' : ''}`}
+                  className={`cursor-pointer hover:text-[#63003C] ${stepLimit === idx + 1 ? 'font-bold text-[#63003C]' : ''}`}
                 >
                   {st.code}
                 </button>
@@ -206,24 +202,22 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
             </div>
           </div>
 
-          {/* Zone graphique Waterfall */}
-          <div className="relative h-72 border-l border-b border-slate-200 pt-2 pb-1 px-2 select-none">
-            {/* Repères horizontaux */}
+          {/* Zone graphique Waterfall (sauge / corail / prune) */}
+          <div className="relative h-72 border-l border-b border-stone-200 pt-2 pb-1 px-2 select-none">
             {[40, 20, 0, -20].map((tick) => (
               <div
                 key={tick}
                 style={{ top: `${yToPct(tick)}%` }}
                 className={`absolute left-0 right-0 flex items-center pointer-events-none ${
-                  tick === 0 ? 'border-t-2 border-slate-800 z-10' : 'border-t border-dashed border-slate-200'
+                  tick === 0 ? 'border-t-2 border-stone-700 z-10' : 'border-t border-dashed border-stone-200'
                 }`}
               >
-                <span className="text-[10px] font-mono text-slate-400 -ml-1 pr-1 bg-white">
+                <span className="text-[10px] font-mono text-stone-400 -ml-1 pr-1 bg-white">
                   {tick > 0 ? `+${tick}%` : `${tick}%`}
                 </span>
               </div>
             ))}
 
-            {/* Barres en cascade + Solde cumulé final */}
             <div className="relative h-full grid grid-cols-8 gap-1.5 pl-8">
               {result.steps.map((st, idx) => {
                 const isIncluded = idx < stepLimit;
@@ -235,10 +229,10 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
 
                 const barColor =
                   st.type === 'positive'
-                    ? 'bg-emerald-500 border-emerald-600'
+                    ? 'bg-[#6b9e7e] border-[#528264]'
                     : st.type === 'negative'
-                      ? 'bg-rose-500 border-rose-600'
-                      : 'bg-slate-300 border-slate-400';
+                      ? 'bg-[#d66a5e] border-[#b84f44]'
+                      : 'bg-stone-300 border-stone-400';
 
                 return (
                   <div
@@ -253,7 +247,7 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                     >
                       <span
                         className={`absolute left-1/2 -translate-x-1/2 text-[10px] font-bold whitespace-nowrap ${
-                          st.deltaPct >= 0 ? '-top-4 text-emerald-700' : '-bottom-4 text-rose-700'
+                          st.deltaPct >= 0 ? '-top-4 text-emerald-800' : '-bottom-4 text-rose-700'
                         }`}
                       >
                         {st.deltaPct === 0 ? '0%' : `${st.deltaPct > 0 ? '+' : ''}${st.deltaPct}%`}
@@ -263,7 +257,7 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 );
               })}
 
-              {/* Colonne finale = Solde cumulé u_n */}
+              {/* Solde final u_n en prune Paris-Saclay */}
               <div className="relative h-full">
                 {(() => {
                   const topVal = Math.max(0, displayedPct);
@@ -276,13 +270,13 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                       style={{ top: `${topPx}%`, height: `${heightPct}%` }}
                       className={`absolute left-1 right-1 rounded-md border-2 shadow-sm transition-all duration-300 ${
                         displayedPct >= 0
-                          ? 'bg-slate-900 border-emerald-400'
-                          : 'bg-red-700 border-red-900'
+                          ? 'bg-[#63003C] border-[#420028]'
+                          : 'bg-rose-800 border-rose-950'
                       }`}
                     >
                       <span
                         className={`absolute left-1/2 -translate-x-1/2 text-[11px] font-black whitespace-nowrap ${
-                          displayedPct >= 0 ? '-top-5 text-slate-900' : '-bottom-5 text-red-700'
+                          displayedPct >= 0 ? '-top-5 text-[#63003C]' : '-bottom-5 text-rose-800'
                         }`}
                       >
                         {displayedPct >= 0 ? '+' : ''}{displayedPct}%
@@ -294,51 +288,48 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
             </div>
           </div>
 
-          {/* Labels X sous le graphique */}
-          <div className="grid grid-cols-8 gap-1.5 pl-8 text-center text-[10px] font-semibold text-slate-600">
+          <div className="grid grid-cols-8 gap-1.5 pl-8 text-center text-[10px] font-semibold text-stone-600">
             {result.steps.map((st, idx) => (
-              <div key={st.id} className={idx < stepLimit ? 'text-slate-800' : 'text-slate-400'}>
-                <div className="font-mono text-[9px] text-slate-400">{st.code}</div>
+              <div key={st.id} className={idx < stepLimit ? 'text-stone-800' : 'text-stone-400'}>
+                <div className="font-mono text-[9px] text-stone-400">{st.code}</div>
                 <div className="leading-tight">{st.shortLabel}</div>
               </div>
             ))}
-            <div className="text-slate-950 font-black">
-              <div className="font-mono text-[9px] text-amber-600">= uₙ</div>
+            <div className="text-[#63003C] font-black">
+              <div className="font-mono text-[9px]">= uₙ</div>
               <div className="leading-tight">Solde</div>
             </div>
           </div>
 
-          {/* Explication de l'étape active */}
-          <div className="bg-slate-900 text-slate-200 rounded-xl p-3 text-xs flex items-center justify-between gap-3">
+          <div className="bg-[#faf9f6] text-stone-700 rounded-xl border border-stone-200 p-3 text-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <ArrowRight className="w-4 h-4 text-amber-400 shrink-0" />
+              <ArrowRight className="w-4 h-4 text-[#63003C] shrink-0" />
               <span>
-                <strong className="text-white">{activeStep.code} — {activeStep.label} :</strong> {activeStep.detail}
+                <strong className="text-stone-900">{activeStep.code} — {activeStep.label} :</strong> {activeStep.detail}
               </span>
             </div>
-            <span className="font-mono font-bold text-amber-300 whitespace-nowrap">
+            <span className="font-mono font-bold text-[#63003C] whitespace-nowrap">
               {activeStep.deltaMds >= 0 ? '+' : ''}{activeStep.deltaMds} Mds
             </span>
           </div>
         </div>
 
-        {/* Panneau de calibration en direct (droite) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5 pb-2 border-b border-slate-100">
-            <Sliders className="w-4 h-4 text-emerald-600" />
-            Paramètres de calibration (AFD & Passerelle ESGAP)
+        {/* Panneau de calibration */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-stone-200/90 shadow-2xs p-5 space-y-4">
+          <h3 className="font-serif text-base font-bold text-stone-900 flex items-center gap-1.5 pb-2 border-b border-stone-100">
+            <Sliders className="w-4 h-4 text-[#63003C]" />
+            Calibrage des paramètres
           </h3>
 
-          {/* Bloc A : Leviers macroéconomiques (Durabilité faible) */}
           <div className="space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-stone-400">
               1. Capitaux économique, humain & rente minière
             </div>
 
             <label className="block text-xs">
-              <div className="flex justify-between font-semibold text-slate-700 mb-1">
+              <div className="flex justify-between font-semibold text-stone-700 mb-1">
                 <span>Dépenses d’éducation (Capital humain)</span>
-                <span className="text-emerald-700">+{params.educationPct} % RNDB</span>
+                <span className="text-emerald-800">+{params.educationPct} % RNDB</span>
               </div>
               <input
                 type="range"
@@ -347,14 +338,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 step={0.5}
                 value={params.educationPct}
                 onChange={(e) => updateParam('educationPct', Number(e.target.value))}
-                className="w-full h-1.5 accent-emerald-600 cursor-pointer"
+                className="w-full h-1.5 accent-[#63003C] cursor-pointer"
               />
             </label>
 
             <label className="block text-xs">
-              <div className="flex justify-between font-semibold text-slate-700 mb-1">
+              <div className="flex justify-between font-semibold text-stone-700 mb-1">
                 <span>Épargne brute</span>
-                <span className="text-emerald-700">+{params.grossSavingsPct} % RNDB</span>
+                <span className="text-emerald-800">+{params.grossSavingsPct} % RNDB</span>
               </div>
               <input
                 type="range"
@@ -363,14 +354,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 step={0.2}
                 value={params.grossSavingsPct}
                 onChange={(e) => updateParam('grossSavingsPct', Number(e.target.value))}
-                className="w-full h-1.5 accent-emerald-600 cursor-pointer"
+                className="w-full h-1.5 accent-[#63003C] cursor-pointer"
               />
             </label>
 
             <label className="block text-xs">
-              <div className="flex justify-between font-semibold text-slate-700 mb-1">
+              <div className="flex justify-between font-semibold text-stone-700 mb-1">
                 <span>Déplétion / rente Nickel</span>
-                <span className="text-rose-600">−{params.nickelDepletionPct} % RNDB</span>
+                <span className="text-rose-700">−{params.nickelDepletionPct} % RNDB</span>
               </div>
               <input
                 type="range"
@@ -379,15 +370,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 step={0.5}
                 value={params.nickelDepletionPct}
                 onChange={(e) => updateParam('nickelDepletionPct', Number(e.target.value))}
-                className="w-full h-1.5 accent-rose-600 cursor-pointer"
+                className="w-full h-1.5 accent-[#63003C] cursor-pointer"
               />
             </label>
 
-            {/* Interrupteur Épargne Autonome */}
-            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-stone-200 bg-[#faf9f6] cursor-pointer">
               <div>
-                <div className="text-xs font-bold text-slate-800">Mode « Épargne Autonome »</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-stone-800">Mode « Épargne Autonome »</div>
+                <div className="text-[11px] text-stone-500">
                   Exclure les transferts État (−{TRANSFERS_MDS} Mds FCFP / −16,5 %)
                 </div>
               </div>
@@ -395,21 +385,20 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 type="checkbox"
                 checked={params.excludeTransfers}
                 onChange={(e) => updateParam('excludeTransfers', e.target.checked)}
-                className="w-4 h-4 accent-slate-900 cursor-pointer"
+                className="w-4 h-4 accent-[#63003C] cursor-pointer"
               />
             </label>
           </div>
 
-          {/* Bloc B : Passerelle Monétaire ESGAP (DIMENC & CENP) */}
-          <div className="space-y-3 pt-3 border-t border-slate-100">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
-              2. Passerelle Monetary ESGAP (Carbone DIMENC & CENP)
+          <div className="space-y-3 pt-3 border-t border-stone-100">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-[#63003C]">
+              2. Passerelle Monetary ESGAP (DIMENC & CENP)
             </div>
 
-            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-amber-200 bg-amber-50/60 cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-[#63003C]/20 bg-[#63003C]/5 cursor-pointer">
               <div>
-                <div className="text-xs font-bold text-slate-900">Calibrer le CO₂ sur l’inventaire DIMENC</div>
-                <div className="text-[11px] text-slate-600">
+                <div className="text-xs font-bold text-stone-900">Calibrer le CO₂ sur l’inventaire DIMENC</div>
+                <div className="text-[11px] text-stone-600">
                   Remplace le forfait BM (-0,2 %) par {params.ghgMt} Mt CO₂eq/an
                 </div>
               </div>
@@ -417,14 +406,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 type="checkbox"
                 checked={params.useDimencCarbon}
                 onChange={(e) => updateParam('useDimencCarbon', e.target.checked)}
-                className="w-4 h-4 accent-amber-600 cursor-pointer"
+                className="w-4 h-4 accent-[#63003C] cursor-pointer"
               />
             </label>
 
             {params.useDimencCarbon && (
-              <div className="pl-3 border-l-2 border-amber-300 space-y-2.5">
+              <div className="pl-3 border-l-2 border-[#63003C]/30 space-y-2.5">
                 <label className="block text-xs">
-                  <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                  <div className="flex justify-between font-semibold text-stone-700 mb-1">
                     <span>Prix de la tonne de CO₂ (Quinet / Paris)</span>
                     <span className="text-rose-700">{params.carbonPriceEur} €/t ({result.carbonMds} Mds)</span>
                   </div>
@@ -435,14 +424,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                     step={2}
                     value={params.carbonPriceEur}
                     onChange={(e) => updateParam('carbonPriceEur', Number(e.target.value))}
-                    className="w-full h-1.5 accent-amber-600 cursor-pointer"
+                    className="w-full h-1.5 accent-[#63003C] cursor-pointer"
                   />
                 </label>
 
                 <label className="block text-xs">
-                  <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                  <div className="flex justify-between font-semibold text-stone-700 mb-1">
                     <span>Volume d’émissions GES (DIMENC)</span>
-                    <span className="text-slate-800">{params.ghgMt} Mt CO₂eq/an</span>
+                    <span className="text-stone-800">{params.ghgMt} Mt CO₂eq/an</span>
                   </div>
                   <input
                     type="range"
@@ -451,16 +440,16 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                     step={0.1}
                     value={params.ghgMt}
                     onChange={(e) => updateParam('ghgMt', Number(e.target.value))}
-                    className="w-full h-1.5 accent-slate-700 cursor-pointer"
+                    className="w-full h-1.5 accent-[#63003C] cursor-pointer"
                   />
                 </label>
               </div>
             )}
 
-            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-2.5 rounded-xl border border-stone-200 bg-[#faf9f6] cursor-pointer">
               <div>
-                <div className="text-xs font-bold text-slate-800">Intégrer les CENP Habitats (Mines & ERC)</div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs font-bold text-stone-800">Intégrer les CENP Habitats (Mines & ERC)</div>
+                <div className="text-[11px] text-stone-500">
                   {CENP_HABITATS_TOTAL_MDS} Mds FCFP lissés sur {params.cenpHorizonYears} ans (−{(CENP_HABITATS_TOTAL_MDS / params.cenpHorizonYears).toFixed(1)} Mds/an)
                 </div>
               </div>
@@ -468,14 +457,14 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 type="checkbox"
                 checked={params.includeCenpHabitats}
                 onChange={(e) => updateParam('includeCenpHabitats', e.target.checked)}
-                className="w-4 h-4 accent-slate-900 cursor-pointer"
+                className="w-4 h-4 accent-[#63003C] cursor-pointer"
               />
             </label>
 
             <label className="block text-xs">
-              <div className="flex justify-between font-semibold text-slate-700 mb-1">
+              <div className="flex justify-between font-semibold text-stone-700 mb-1">
                 <span>CENP Incendies (~20 000 ha/an)</span>
-                <span className="text-rose-600">−{params.wildfireCostMds} Mds FCFP/an</span>
+                <span className="text-rose-700">−{params.wildfireCostMds} Mds FCFP/an</span>
               </div>
               <input
                 type="range"
@@ -484,7 +473,7 @@ export default function GenuineSavingsPanel({ sharedEsgapScore = 43 }) {
                 step={1}
                 value={params.wildfireCostMds}
                 onChange={(e) => updateParam('wildfireCostMds', Number(e.target.value))}
-                className="w-full h-1.5 accent-rose-600 cursor-pointer"
+                className="w-full h-1.5 accent-[#63003C] cursor-pointer"
               />
             </label>
           </div>
